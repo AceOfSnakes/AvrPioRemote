@@ -21,7 +21,7 @@
 int main(int argc, char *argv[])
 {
 //    qputenv("QT_WIDGETS_HICONTRACT_STYLING", "0");
-    int customArgc;
+    int customArgc = argc;
     char** customArgv = argv;
 
 #ifdef Q_OS_WINDOWS

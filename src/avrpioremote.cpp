@@ -25,9 +25,9 @@
 #include <QStyleFactory>
 #include <QIcon>
 #include "themereader.h"
-//#include <QtSvg>
+
 #ifdef Q_OS_LINUX
-//#include <QtX11Extras/qx11info_x11.h>
+#include <QDBusInterface>
 #endif
 
 AVRPioRemote::AVRPioRemote(QWidget *parent) :
@@ -508,18 +508,45 @@ void AVRPioRemote::SetTheme(QString theme_name) {
     //                    "}"
     //        );
 }
-void AVRPioRemote::wakeUp() {
+
+void AVRPioRemote::showTrayNotification(QString message) {
     if (m_tray_icon->isVisible()) {
         QString appTitleText = QString("%1").arg(qApp->applicationName());
         this->setWindowTitle(appTitleText);
 
         QIcon customIcon;
-    QString themeIconName;
+        QString themeIconName;
+
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
         themeIconName = QString(APPLICATION_NAME).append("-Qt5");
 #else
-         themeIconName = QString(APPLICATION_NAME);
+        themeIconName = QString(APPLICATION_NAME);
 #endif
+
+        QString fullMessage = QString(APPLICATION_NAME).append(" ").append(message);
+#ifdef Q_OS_LINUX
+        QDBusInterface notify(QStringLiteral("org.freedesktop.Notifications"),
+                              QStringLiteral("/org/freedesktop/Notifications"),
+                              QStringLiteral("org.freedesktop.Notifications"),
+                              QDBusConnection::sessionBus());
+
+        if (notify.isValid()) {
+            QVariantMap hints;
+            hints[QStringLiteral("desktop-entry")] = qApp->desktopFileName();
+
+            notify.asyncCall(QStringLiteral("Notify"),
+                             QStringLiteral(APPLICATION_NAME), // app_name
+                             uint(0),                          // replaces_id
+                             themeIconName,                    // app_icon ("AVRPioRemote-Qt5")
+                             QStringLiteral(APPLICATION_NAME), // summary
+                             fullMessage,                      // body
+                             QStringList(),                    // actions
+                             hints,                            // hints
+                             5000);                            // expire_timeout (ms)
+            return;
+        }
+#endif
+
         if (QIcon::hasThemeIcon(themeIconName)) {
             customIcon = QIcon::fromTheme(themeIconName);
         }
@@ -529,10 +556,15 @@ void AVRPioRemote::wakeUp() {
         if (customIcon.isNull()) {
             customIcon = QIcon::fromTheme("dialog-information");
         }
-            qDebug()<<customIcon;
-        m_tray_icon->showMessage(APPLICATION_NAME, QString(APPLICATION_NAME).append(" Waked Up"),
+
+        qDebug() << "Theme icon exists:" << QIcon::hasThemeIcon(themeIconName) << customIcon;
+        m_tray_icon->showMessage(APPLICATION_NAME,
+                                 QString(APPLICATION_NAME).append(" ").append(message),
                                  customIcon);
     }
+}
+void AVRPioRemote::wakeUp() {
+    showTrayNotification("Waked up");
     if (this->windowFlags() & Qt::Tool) {
         this->setWindowFlags(this->windowFlags() & ~Qt::Tool);
     }

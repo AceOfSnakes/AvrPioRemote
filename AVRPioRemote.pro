@@ -21,7 +21,7 @@ windows {
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 QT_INSTALL_PREFIX = $$[QT_INSTALL_PREFIX]
-
+unix:!macx: QT += dbus
 TEMPLATE = app
 win32: RC_ICONS = src/AVRPioRemote.ico
 

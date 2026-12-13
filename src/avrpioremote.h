@@ -78,6 +78,8 @@ public:
         QSettings sSettings(QSettings::IniFormat, QSettings::UserScope, "AVRPIO", APPLICATION_NAME);
         return sSettings.value("SingleApplicationInstance", true).toBool();
     }
+    void showTrayNotification(QString message);
+    
 private:
     Ui::AVRPioRemote *ui;
     ReceiverInterface           m_ReceiverInterface;
