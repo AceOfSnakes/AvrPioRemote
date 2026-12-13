@@ -17,6 +17,7 @@
 */
 #include "avrpioremote.h"
 #include "ui_avrpioremote.h"
+#include <QtGlobal>
 #include <QDebug>
 #include <QNetworkProxy>
 #include "actionwithparameter.h"
@@ -305,6 +306,7 @@ AVRPioRemote::AVRPioRemote(QWidget *parent) :
     }
 
     qApp->installEventFilter(this);
+//    showTrayNotification("Started");
 }
 
 void AVRPioRemote::on_MinimizeToTrayChanged() {
@@ -524,29 +526,32 @@ void AVRPioRemote::showTrayNotification(QString message) {
 #endif
 
         QString fullMessage = QString(APPLICATION_NAME).append(" ").append(message);
+
 #ifdef Q_OS_LINUX
-        QDBusInterface notify(QStringLiteral("org.freedesktop.Notifications"),
-                              QStringLiteral("/org/freedesktop/Notifications"),
-                              QStringLiteral("org.freedesktop.Notifications"),
-                              QDBusConnection::sessionBus());
+        if (QDBusConnection::sessionBus().isConnected()) {
+            QDBusMessage msg = QDBusMessage::createMethodCall(
+                QStringLiteral("org.freedesktop.Notifications"),
+                QStringLiteral("/org/freedesktop/Notifications"),
+                QStringLiteral("org.freedesktop.Notifications"),
+                QStringLiteral("Notify"));
 
-        if (notify.isValid()) {
             QVariantMap hints;
-            hints[QStringLiteral("desktop-entry")] = qApp->desktopFileName();
+            hints.insert(QStringLiteral("image-path"), themeIconName);
 
-            notify.asyncCall(QStringLiteral("Notify"),
-                             QStringLiteral(APPLICATION_NAME), // app_name
-                             uint(0),                          // replaces_id
-                             themeIconName,                    // app_icon ("AVRPioRemote-Qt5")
-                             QStringLiteral(APPLICATION_NAME), // summary
-                             fullMessage,                      // body
-                             QStringList(),                    // actions
-                             hints,                            // hints
-                             5000);                            // expire_timeout (ms)
-            return;
+            msg << QStringLiteral(APPLICATION_NAME) // app_name
+                << uint(0)                          // replaces_id
+                << themeIconName                    // app_icon ("AVRPioRemote-Qt5")
+                << QStringLiteral(APPLICATION_NAME) // summary
+                << fullMessage                      // body
+                << QStringList()                    // actions
+                << hints                            // hints
+                << 5000;                            // expire_timeout (ms)
+
+            if (QDBusConnection::sessionBus().send(msg)) {
+                return;
+            }
         }
 #endif
-
         if (QIcon::hasThemeIcon(themeIconName)) {
             customIcon = QIcon::fromTheme(themeIconName);
         }
