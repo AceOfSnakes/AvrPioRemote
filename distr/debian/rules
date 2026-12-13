@@ -66,7 +66,8 @@ override_dh_auto_configure:
 	mkdir -p build-qt6
 	sed -e 's/\$$SUFFIX/-qt5/g' \
 	    -e 's/\(Name=AVRPioRemote\)$$/\1 Qt5/g' \
-	    -e 's/\(StartupWMClass=AVRPioRemote\)$$/\1-Qt5/g' \
+	    -e 's/\(StartupWMClass=avrpioremote\)$$/\1-qt5/g' \
+	    -e 's/\(Icon=AVRPioRemote\)$$/\1-Qt5/g' \
 	    debian/avrpioremote.desktop.in > build-qt5/avrpioremote-qt5.desktop
 	sed -i 's/^Name=\(.*\)/Name=\1 $(DEB_VERSION)/' build-qt5/avrpioremote-qt5.desktop
 	pwd
@@ -122,7 +123,8 @@ override_dh_install:
 	@echo ======================================================= override_dh_auto_install
 	sed -e 's/\$$SUFFIX/-qt5/g' \
 	    -e 's/\(Name=AVRPioRemote\)$$/\1 Qt5/g' \
-	    -e 's/\(StartupWMClass=AVRPioRemote\)$$/\1-Qt5/g' \
+	    -e 's/\(StartupWMClass=avrpioremote\)$$/\1-qt5/g' \
+	    -e 's/\(Icon=AVRPioRemote\)$$/\1-Qt5/g' \
 	    debian/avrpioremote.desktop.in > build-qt5/avrpioremote-qt5.desktop
 	sed -i 's/^Name=\(.*\)/Name=\1 $(DEB_VERSION)/' build-qt5/avrpioremote-qt5.desktop
 	sed 's/\$$SUFFIX//g' debian/avrpioremote.desktop.in > build-qt6/avrpioremote.desktop

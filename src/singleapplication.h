@@ -8,6 +8,7 @@ class SingleApplication : public QObject
     Q_OBJECT
 public:
     SingleApplication(const QString &uniqueKey, QObject *parent = nullptr);
+    ~SingleApplication();
     bool checkInstance();
 signals:
     void wakeUpRequested();

@@ -52,6 +52,7 @@ int main(int argc, char *argv[])
             return 0; // Secondary copy exits instantly, giving focus back to Windows
         }
     }
+    app.setWindowIcon(QIcon(":/new/prefix1/images/AVRPioRemote.png"));
     AVRPioRemote w;
     QObject::connect(&singleApp, &SingleApplication::wakeUpRequested, &w, &AVRPioRemote::wakeUp);
     w.show();
